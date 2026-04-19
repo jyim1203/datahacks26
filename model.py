@@ -114,8 +114,15 @@ def train(features_df):
 
 # ── trend map ──────────────────────────────────────────────────────────────────
 
-def predict_trend_map(model, features_df, grid_step=5.0, year_a=2010, year_b=2024):
-    """Predict habitable thickness at year_a vs year_b on a lat/lon grid."""
+def predict_trend_map(model, features_df, grid_step=5.0, year_a=2010, year_b=2024,
+                      pycno_trend_dbar_per_year=0.0):
+    """Predict habitable thickness at year_a vs year_b on a lat/lon grid.
+
+    pycno_trend_dbar_per_year: observed pycnocline shoaling rate (negative = shoaling).
+      Because pycno_depth dominates feature importance (~71%), shifting it by the
+      empirical trend is necessary to capture the climate signal — changing `year`
+      alone has almost no effect (year importance ~0.7%).
+    """
     half = grid_step / 2
     lat_ctrs = np.arange(-90  + half,  90, grid_step)
     lon_ctrs = np.arange(-180 + half, 180, grid_step)
@@ -139,10 +146,16 @@ def predict_trend_map(model, features_df, grid_step=5.0, year_a=2010, year_b=202
     global_med = features_df[MEDIAN_COLS].median()
     grid[MEDIAN_COLS] = grid[MEDIAN_COLS].fillna(global_med)
 
+    ref_year = float(features_df["year"].median())
     other_cols = [c for c in FEATURE_COLS if c != "year"]
     for yr, col in ((year_a, "pred_a"), (year_b, "pred_b")):
         X = grid[other_cols].copy()
         X["year"] = yr
+        # shift pycno_depth by empirical trend relative to dataset median year
+        if pycno_trend_dbar_per_year != 0.0:
+            X["pycno_depth"] = (X["pycno_depth"]
+                                + pycno_trend_dbar_per_year * (yr - ref_year))
+            X["pycno_depth"] = X["pycno_depth"].clip(lower=0)
         grid[col] = model.predict(X[FEATURE_COLS])
 
     grid["delta"]  = grid["pred_b"] - grid["pred_a"]

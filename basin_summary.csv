@@ -1,9 +1,9 @@
 basin,median_delta,pct_shrinking,pct_growing,n_cells
-North Atlantic,12.28,14.35,60.19,216
-North Pacific,15.33,4.76,58.73,126
-South Atlantic,16.49,3.53,77.65,170
-Arctic Ocean,17.28,7.14,67.86,28
-Southern Ocean,19.26,9.68,83.06,124
-Other,21.09,0.28,98.07,362
-Indian Ocean,21.72,1.73,84.78,289
-South Pacific,28.55,0.0,99.24,131
+North Pacific,1.26,0.0,0.0,124
+Arctic Ocean,2.31,0.0,0.0,10
+South Pacific,2.79,0.0,0.0,121
+Southern Ocean,2.98,0.0,2.08,96
+Other,3.12,0.0,0.0,372
+North Atlantic,3.42,0.0,0.0,208
+Indian Ocean,3.54,0.0,0.8,249
+South Atlantic,4.34,0.0,0.0,151
